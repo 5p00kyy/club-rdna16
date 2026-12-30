@@ -352,13 +352,26 @@
 
     .toolbar {
       display: grid;
-      gap: 7px;
-      grid-template-columns: minmax(220px, 1.4fr) repeat(8, minmax(0, 1fr)) repeat(2, minmax(0, 0.8fr));
+      gap: 10px 7px;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
       min-width: 0;
     }
 
     .toolbar > * { min-width: 0; }
-    .toolbar .check { overflow-wrap: anywhere; }
+    .toolbar .check { overflow-wrap: anywhere; align-self: end; }
+    .toolbar > .field.search-field { grid-column: 1 / -1; }
+
+    .toolbar .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .toolbar .field label {
+      font-size: 11px;
+      color: var(--text-2);
+    }
 
     input, select {
       width: 100%;
@@ -753,7 +766,7 @@
     @media (max-width: 1060px) {
       .stat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .toolbar { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-      .toolbar > input { grid-column: 1 / -1; }
+      .toolbar > .field.search-field { grid-column: 1 / -1; }
       .summary-grid { grid-template-columns: 1fr; }
       .model-head { grid-template-columns: 1fr; }
       .model-kpis { justify-content: start; text-align: left; }
@@ -970,24 +983,42 @@
 
     <div class="panel" id="results">
       <div class="toolbar">
-        <label class="sr-only" for="search">Filter results</label>
-        <input id="search" type="search" placeholder="filter model, engine, quant, MTP, caveat" autocomplete="off" aria-controls="results-list">
-        <label class="sr-only" for="gpu-filter">Hardware filter</label>
-        <select id="gpu-filter" aria-controls="results-list"></select>
-        <label class="sr-only" for="engine-filter">Engine filter</label>
-        <select id="engine-filter" aria-controls="results-list"></select>
-        <label class="sr-only" for="spec-filter">MTP/speculation filter</label>
-        <select id="spec-filter" aria-controls="results-list"></select>
-        <label class="sr-only" for="thinking-filter">Thinking mode filter</label>
-        <select id="thinking-filter" aria-controls="results-list"></select>
-        <label class="sr-only" for="family-filter">Model family filter</label>
-        <select id="family-filter" aria-controls="results-list"></select>
-        <label class="sr-only" for="backend-filter">Backend filter</label>
-        <select id="backend-filter" aria-controls="results-list"></select>
-        <label class="sr-only" for="level-filter">Evidence filter</label>
-        <select id="level-filter" aria-controls="results-list"></select>
-        <label class="sr-only" for="prompt-filter">Prompt set filter</label>
-        <select id="prompt-filter" aria-controls="results-list"></select>
+        <div class="field search-field">
+          <label for="search">Filter results</label>
+          <input id="search" type="search" placeholder="filter model, engine, quant, MTP, caveat" autocomplete="off" aria-controls="results-list">
+        </div>
+        <div class="field">
+          <label for="gpu-filter">Hardware filter</label>
+          <select id="gpu-filter" aria-controls="results-list"></select>
+        </div>
+        <div class="field">
+          <label for="engine-filter">Engine filter</label>
+          <select id="engine-filter" aria-controls="results-list"></select>
+        </div>
+        <div class="field">
+          <label for="spec-filter">MTP/speculation filter</label>
+          <select id="spec-filter" aria-controls="results-list"></select>
+        </div>
+        <div class="field">
+          <label for="thinking-filter">Thinking mode filter</label>
+          <select id="thinking-filter" aria-controls="results-list"></select>
+        </div>
+        <div class="field">
+          <label for="family-filter">Model family filter</label>
+          <select id="family-filter" aria-controls="results-list"></select>
+        </div>
+        <div class="field">
+          <label for="backend-filter">Backend filter</label>
+          <select id="backend-filter" aria-controls="results-list"></select>
+        </div>
+        <div class="field">
+          <label for="level-filter">Evidence filter</label>
+          <select id="level-filter" aria-controls="results-list"></select>
+        </div>
+        <div class="field">
+          <label for="prompt-filter">Prompt set filter</label>
+          <select id="prompt-filter" aria-controls="results-list"></select>
+        </div>
         <label class="check"><input id="archived-filter" type="checkbox" aria-controls="results-list"> archived imports</label>
         <label class="check"><input id="raw-filter" type="checkbox" aria-controls="results-list"> raw runs</label>
       </div>
