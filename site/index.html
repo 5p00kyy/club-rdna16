@@ -31,6 +31,25 @@
 
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
+
+    /* Keep anchored sections clear of the sticky header when a nav
+       link is tapped. The phone header is 101px tall, so 112px
+       clears it with a small gap. */
+    #presets,
+    #results,
+    #summaries {
+      scroll-margin-top: 112px;
+    }
+    /* Up to 358px the nav wraps to two rows and the header is
+       132.5px tall; at 359px it is 100.5px, so the three sections
+       need a taller margin only up to 358px. */
+    @media (max-width: 359px) {
+      #presets,
+      #results,
+      #summaries {
+        scroll-margin-top: 144px;
+      }
+    }
     body {
       margin: 0;
       font-family: var(--mono);
