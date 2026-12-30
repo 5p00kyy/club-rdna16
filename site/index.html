@@ -290,6 +290,7 @@
     .preset-metric { border-left: 2px solid var(--green-2); padding-left: 7px; min-width: 0; }
     .preset-metric .k { color: var(--text-3); font-size: 9px; text-transform: uppercase; letter-spacing: .04em; }
     .preset-metric .v { color: var(--bright); font-size: 13px; font-weight: 600; white-space: nowrap; }
+    .preset-metric .v.v-wrap { white-space: normal; }
     .preset-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 9px; }
     .preset-links a { color: var(--green); font-size: 11px; min-height: 30px; display: inline-flex; align-items: center; }
     .preset-links a + a::before { content: '·'; color: var(--text-3); margin-right: 10px; }
@@ -912,7 +913,7 @@
         <div class="sec-title"><span class="prompt">$</span><h2 id="preset-heading">preset catalogue</h2></div>
         <span class="meta" id="preset-meta">loading presets</span>
       </div>
-      <p class="preset-intro-copy">Start with a recipe we would actually run. Each card carries its hardware lane, backend (ROCm/HIP vs Vulkan), power profile, exact configuration, validated context, and compact evidence. Recommended and alternative presets carry reviewed evidence; candidates are reproducible configurations still awaiting that evidence, so their metrics remain n/a. The explorer below remains for comparisons, experiments, and archive provenance.</p>
+      <p class="preset-intro-copy">Start with a recipe we would actually run. Each card carries its hardware lane, backend (ROCm/HIP vs Vulkan), power profile, exact configuration, validated context, and compact evidence. Recommended and alternative presets carry reviewed evidence; candidates are reproducible configurations still awaiting that evidence, so their speeds show no evidence yet and their context shows the unvalidated target. The explorer below remains for comparisons, experiments, and archive provenance.</p>
       <div class="tier-bar" id="preset-tier-bar" role="tablist" aria-label="Preset tiers">
         <button type="button" class="tier-tab tier-recommended active" id="tab-tier-all" role="tab" aria-selected="true" aria-controls="preset-list" tabindex="0" data-tier="all">all <span class="count" id="tier-count-all">0</span></button>
         <button type="button" class="tier-tab tier-recommended" id="tab-tier-recommended" role="tab" aria-selected="false" aria-controls="preset-list" tabindex="-1" data-tier="recommended">recommended <span class="count" id="tier-count-recommended">0</span></button>
@@ -1202,6 +1203,16 @@
           : formatNumber(actual, 0);
         const caveat = (evidence.caveats || preset.caveats || [])[0] || '';
         const evidencePath = (evidence.source_receipts || [])[0];
+        const hasEvidence = !!(card.published_evidence || []).length;
+        const targetTokens = (preset.context || {}).target_tokens;
+        const contextLabel = hasEvidence ? 'tested context tier' : 'target context (unvalidated)';
+        const contextValue = hasEvidence ? formatNumber(context.highest_useful_tokens, 0) : formatNumber(targetTokens, 0);
+        const prefillValue = hasEvidence ? formatNumber(metrics.median_prefill_tok_s, 1) + ' tok/s' : 'no evidence yet';
+        const decodeValue = hasEvidence ? formatNumber(metrics.median_decode_tok_s, 1) + ' tok/s' : 'no evidence yet';
+        const noEvidenceClass = hasEvidence ? 'v' : 'v v-wrap';
+        const subline = hasEvidence
+          ? escapeHtml(actualText) + ' actual prompt tokens · ' + escapeHtml(String(checks.retrieval_repeats || 0)) + ' retrieval + ' + escapeHtml(String(checks.sustained_generation_repeats || 0)) + ' sustained checks' + (effective ? ' · ' + formatNumber(effective, 0) + ' effective / ' + formatNumber(configured, 0) + ' total server context' : '')
+          : 'No published evidence yet. Candidate until the uncached high-context profile passes review.';
         return '<article class="preset-card">' +
           '<div class="preset-card-head">' +
             '<h3 class="preset-card-title">' + escapeHtml(preset.title || preset.id || 'preset') + '</h3>' +
@@ -1217,11 +1228,11 @@
           '<div class="preset-card-body">' +
             '<p class="preset-purpose">' + escapeHtml(preset.purpose || '') + '</p>' +
             '<div class="preset-metrics">' +
-              '<div class="preset-metric"><div class="k">tested context tier</div><div class="v">' + formatNumber(context.highest_useful_tokens, 0) + '</div></div>' +
-              '<div class="preset-metric"><div class="k">prefill median</div><div class="v">' + formatNumber(metrics.median_prefill_tok_s, 1) + ' tok/s</div></div>' +
-              '<div class="preset-metric"><div class="k">sustained decode</div><div class="v">' + formatNumber(metrics.median_decode_tok_s, 1) + ' tok/s</div></div>' +
+              '<div class="preset-metric"><div class="k">' + contextLabel + '</div><div class="v">' + contextValue + '</div></div>' +
+              '<div class="preset-metric"><div class="k">prefill median</div><div class="' + noEvidenceClass + '">' + prefillValue + '</div></div>' +
+              '<div class="preset-metric"><div class="k">sustained decode</div><div class="' + noEvidenceClass + '">' + decodeValue + '</div></div>' +
             '</div>' +
-            '<div class="subline">' + escapeHtml(actualText) + ' actual prompt tokens · ' + escapeHtml(String(checks.retrieval_repeats || 0)) + ' retrieval + ' + escapeHtml(String(checks.sustained_generation_repeats || 0)) + ' sustained checks' + (effective ? ' · ' + formatNumber(effective, 0) + ' effective / ' + formatNumber(configured, 0) + ' total server context' : '') + '</div>' +
+            '<div class="subline">' + subline + '</div>' +
             '<div class="preset-links">' +
               (runtime.preset_file ? '<a href="' + GITHUB_BLOB + encodeURI(runtime.preset_file) + '">view preset</a>' : '') +
               (evidencePath ? '<a href="' + GITHUB_BLOB + encodeURI(evidencePath) + '">inspect receipt</a>' : '') +
